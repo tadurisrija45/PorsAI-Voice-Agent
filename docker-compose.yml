@@ -1,0 +1,55 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: sunrise_salon_db
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sunrise_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sunrise_password}
+      POSTGRES_DB: ${POSTGRES_DB:-sunrise_salon}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sunrise_user} -d ${POSTGRES_DB:-sunrise_salon}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: sunrise_salon_backend
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-sunrise_user}:${POSTGRES_PASSWORD:-sunrise_password}@db:5432/${POSTGRES_DB:-sunrise_salon}
+      SALON_NAME: "Sunrise Salon"
+      SALON_TIMEZONE: "Asia/Kolkata"
+      APPOINTMENT_DURATION_MINUTES: 30
+      CANCELLATION_MIN_HOURS_BEFORE: 2
+      ALLOWED_ORIGINS: "http://localhost:3000,http://127.0.0.1:3000"
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      LIVEKIT_URL: ${LIVEKIT_URL:-}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: sunrise_salon_frontend
+    restart: always
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
