@@ -1,86 +1,119 @@
-import React, { useState, useEffect } from 'react';
-import { PhoneCall, Calendar, Menu, X, Sparkles } from 'lucide-react';
+import React, { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Sparkles, Mic, Menu, X, Calendar, Shield } from 'lucide-react';
+import { SALON_INFO } from '../data/salonData';
 
-export default function Navbar({ onOpenVoice, onOpenBooking }) {
-  const [scrolled, setScrolled] = useState(false);
+export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const location = useLocation();
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  const navLinks = [
+    { name: 'Home', path: '/' },
+    { name: 'Services', path: '/services' },
+    { name: 'Our Team', path: '/team' },
+    { name: 'Book Now', path: '/book' },
+    { name: 'My Appointments', path: '/my-appointments' },
+    { name: 'About', path: '/about' },
+    { name: 'Contact', path: '/contact' },
+  ];
+
+  const isActive = (path) => {
+    if (path === '/' && location.pathname !== '/') return false;
+    return location.pathname.startsWith(path);
+  };
 
   return (
-    <header className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-      scrolled 
-        ? 'bg-[#F8EBDD]/95 backdrop-blur-md shadow-sm py-3 border-b border-[#D98B73]/20' 
-        : 'bg-transparent py-5'
-    }`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
+    <header className="sticky top-0 z-50 w-full bg-[#F8EBDD]/95 backdrop-blur-md border-b border-[#D98B73]/20 transition-all duration-300">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-20 gap-4">
           
-          {/* Brand Logo */}
-          <a href="#" className="flex items-center space-x-3 group">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#D98B73] to-[#F8EBDD] flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
-              <Sparkles className="w-5 h-5 text-white" />
+          {/* Logo & Brand */}
+          <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group flex-shrink-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#D98B73] flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform flex-shrink-0">
+              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
             </div>
-            <div>
-              <span className="font-serif text-2xl font-bold tracking-tight text-[#292D28] block leading-none">
-                Sunrise
+            <div className="flex flex-col">
+              <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-[#292D28] leading-tight">
+                {SALON_INFO.name}
               </span>
-              <span className="text-[10px] uppercase tracking-widest text-[#6F8065] font-semibold">
-                Salon • Indiranagar
+              <span className="text-[9px] sm:text-[10px] uppercase tracking-widest text-[#6F8065] font-semibold leading-tight">
+                Luxury & AI Sanctuary
               </span>
             </div>
-          </a>
+          </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8 text-sm font-medium text-[#292D28]">
-            <a href="#services" className="hover:text-[#D98B73] transition-colors">Services & Pricing</a>
-            <a href="#stylists" className="hover:text-[#D98B73] transition-colors">Our Stylists</a>
-            <a href="#how-it-works" className="hover:text-[#D98B73] transition-colors">How It Works</a>
-            <a href="#faqs" className="hover:text-[#D98B73] transition-colors">FAQs</a>
-            <a href="#contact" className="hover:text-[#D98B73] transition-colors">Location</a>
+          {/* Desktop Navigation (XL screens 1280px+) */}
+          <nav className="hidden xl:flex items-center gap-5 2xl:gap-7 flex-shrink-0">
+            {navLinks.map((link) => (
+              <Link
+                key={link.name}
+                to={link.path}
+                className={`text-xs xl:text-sm font-medium tracking-wide transition-colors relative py-1 ${
+                  isActive(link.path)
+                    ? 'text-[#D98B73] font-semibold'
+                    : 'text-[#292D28]/80 hover:text-[#D98B73]'
+                }`}
+              >
+                {link.name}
+                {isActive(link.path) && (
+                  <span className="absolute bottom-0 left-0 w-full h-0.5 bg-[#D98B73] rounded-full animate-fadeIn" />
+                )}
+              </Link>
+            ))}
+
+            <Link
+              to="/admin"
+              className={`text-xs flex items-center gap-1.5 px-2.5 py-1 rounded-md border transition-all ${
+                location.pathname === '/admin'
+                  ? 'bg-[#292D28] text-white border-[#292D28]'
+                  : 'text-[#292D28]/60 border-[#292D28]/20 hover:text-[#292D28] hover:border-[#292D28]'
+              }`}
+            >
+              <Shield className="w-3.5 h-3.5" />
+              Admin
+            </Link>
           </nav>
 
-          {/* Action CTAs */}
-          <div className="hidden lg:flex items-center space-x-3">
-            <button
-              onClick={onOpenBooking}
-              className="px-4 py-2.5 rounded-full border border-[#292D28]/30 text-[#292D28] text-sm font-medium hover:bg-[#292D28] hover:text-[#F8EBDD] transition-all flex items-center space-x-2"
+          {/* Right Action CTAs */}
+          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+            
+            {/* Talk to Tara Voice CTA */}
+            <Link
+              to="/voice-receptionist"
+              className="hidden md:inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-[#6F8065] text-white text-xs font-semibold uppercase tracking-wider hover:bg-[#52614B] shadow-sm hover:shadow transition-all group flex-shrink-0"
             >
-              <Calendar className="w-4 h-4" />
-              <span>Book Appointment</span>
-            </button>
-
-            <button
-              onClick={onOpenVoice}
-              className="relative group px-5 py-2.5 rounded-full bg-gradient-to-r from-[#D98B73] to-[#BD6F57] text-white text-sm font-semibold shadow-md hover:shadow-lg hover:from-[#BD6F57] hover:to-[#D98B73] transition-all flex items-center space-x-2 animate-none"
-            >
-              <span className="relative flex h-2.5 w-2.5">
+              <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
               </span>
-              <PhoneCall className="w-4 h-4" />
-              <span>Call AI Receptionist</span>
-            </button>
-          </div>
+              <Mic className="w-3.5 h-3.5 text-white group-hover:scale-110 transition-transform" />
+              <span>Talk to Tara</span>
+            </Link>
 
-          {/* Mobile Menu Button */}
-          <div className="flex md:hidden items-center space-x-2">
-            <button
-              onClick={onOpenVoice}
-              className="p-2 rounded-full bg-[#D98B73] text-white shadow-sm"
-              title="Call AI Receptionist"
+            {/* Book Appointment CTA */}
+            <Link
+              to="/book"
+              className="hidden sm:inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-[#D98B73] text-white text-xs font-semibold uppercase tracking-wider hover:bg-[#B86851] shadow-sm hover:shadow transition-all flex-shrink-0"
             >
-              <PhoneCall className="w-4 h-4" />
-            </button>
+              <Calendar className="w-3.5 h-3.5" />
+              <span className="hidden lg:inline">Book Appointment</span>
+              <span className="lg:hidden">Book Now</span>
+            </Link>
+
+            {/* Compact Mobile Tara Mic (visible on small mobile screens) */}
+            <Link
+              to="/voice-receptionist"
+              className="p-2 md:hidden rounded-full bg-[#6F8065] text-white text-xs hover:bg-[#52614B] flex items-center justify-center flex-shrink-0"
+              aria-label="Talk to Tara AI Receptionist"
+            >
+              <Mic className="w-4 h-4" />
+            </Link>
+
+            {/* Mobile / Tablet Menu Button (visible below XL) */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg text-[#292D28] hover:bg-[#D98B73]/10 focus:outline-none"
+              className="p-2 rounded-lg text-[#292D28] hover:bg-[#D98B73]/10 focus:outline-none xl:hidden flex-shrink-0"
+              aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -89,66 +122,49 @@ export default function Navbar({ onOpenVoice, onOpenBooking }) {
         </div>
       </div>
 
-      {/* Mobile Dropdown Menu */}
+      {/* Mobile & Tablet Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#FAF5EE] border-b border-[#D98B73]/20 px-6 py-6 space-y-4">
-          <a
-            href="#services"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-base font-medium text-[#292D28] hover:text-[#D98B73]"
-          >
-            Services & Pricing
-          </a>
-          <a
-            href="#stylists"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-base font-medium text-[#292D28] hover:text-[#D98B73]"
-          >
-            Our Stylists
-          </a>
-          <a
-            href="#how-it-works"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-base font-medium text-[#292D28] hover:text-[#D98B73]"
-          >
-            How It Works
-          </a>
-          <a
-            href="#faqs"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-base font-medium text-[#292D28] hover:text-[#D98B73]"
-          >
-            FAQs
-          </a>
-          <a
-            href="#contact"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-base font-medium text-[#292D28] hover:text-[#D98B73]"
-          >
-            Location & Hours
-          </a>
-
-          <div className="pt-4 border-t border-[#D98B73]/20 space-y-3">
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenVoice();
-              }}
-              className="w-full py-3 rounded-xl bg-[#D98B73] text-white font-semibold flex items-center justify-center space-x-2 shadow-sm"
+        <div className="xl:hidden bg-[#FAF5EE] border-b border-[#D98B73]/20 px-4 pt-3 pb-6 space-y-2 shadow-lg animate-fadeIn w-full">
+          {navLinks.map((link) => (
+            <Link
+              key={link.name}
+              to={link.path}
+              onClick={() => setMobileMenuOpen(false)}
+              className={`block px-3 py-2 rounded-lg text-base font-medium transition-colors ${
+                isActive(link.path)
+                  ? 'bg-[#D98B73]/15 text-[#D98B73] font-semibold'
+                  : 'text-[#292D28] hover:bg-[#D98B73]/10'
+              }`}
             >
-              <PhoneCall className="w-5 h-5" />
-              <span>Call AI Receptionist</span>
-            </button>
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenBooking();
-              }}
-              className="w-full py-3 rounded-xl border border-[#292D28]/30 text-[#292D28] font-medium flex items-center justify-center space-x-2"
+              {link.name}
+            </Link>
+          ))}
+          
+          <div className="pt-3 border-t border-[#D98B73]/20 flex flex-col gap-2">
+            <Link
+              to="/voice-receptionist"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-[#6F8065] text-white font-medium text-sm"
             >
-              <Calendar className="w-5 h-5" />
-              <span>Book Online</span>
-            </button>
+              <Mic className="w-4 h-4" />
+              Talk to Tara (AI Voice Receptionist)
+            </Link>
+            <Link
+              to="/book"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-[#D98B73] text-white font-medium text-sm"
+            >
+              <Calendar className="w-4 h-4" />
+              Book Appointment
+            </Link>
+            <Link
+              to="/admin"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-center gap-2 w-full py-2 rounded-xl border border-[#292D28]/20 text-[#292D28] font-medium text-xs mt-1"
+            >
+              <Shield className="w-3.5 h-3.5" />
+              Staff / Admin Portal
+            </Link>
           </div>
         </div>
       )}

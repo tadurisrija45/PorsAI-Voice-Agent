@@ -1,95 +1,50 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import Services from './components/Services';
-import Stylists from './components/Stylists';
-import HowItWorks from './components/HowItWorks';
-import FAQ from './components/FAQ';
 import Footer from './components/Footer';
-import VoiceModal from './components/VoiceModal';
-import BookingModal from './components/BookingModal';
-import { PhoneCall, Sparkles } from 'lucide-react';
+import TaraVoiceWidget from './components/TaraVoiceWidget';
+import ScrollToTop from './components/ScrollToTop';
+
+// 9 Master Screens
+import HomePage from './pages/HomePage';
+import VoiceReceptionistPage from './pages/VoiceReceptionistPage';
+import ServicesPage from './pages/ServicesPage';
+import BookingPage from './pages/BookingPage';
+import TeamPage from './pages/TeamPage';
+import MyAppointmentsPage from './pages/MyAppointmentsPage';
+import AboutPage from './pages/AboutPage';
+import ContactPage from './pages/ContactPage';
+import AdminDashboardPage from './pages/AdminDashboardPage';
 
 export default function App() {
-  const [isVoiceOpen, setIsVoiceOpen] = useState(false);
-  const [isBookingOpen, setIsBookingOpen] = useState(false);
-  const [preselectedService, setPreselectedService] = useState(null);
-  const [preselectedStylist, setPreselectedStylist] = useState(null);
-
-  const handleSelectService = (service) => {
-    setPreselectedService(service);
-    setIsBookingOpen(true);
-  };
-
-  const handleBookStylist = (stylist) => {
-    setPreselectedStylist(stylist);
-    setIsBookingOpen(true);
-  };
-
   return (
-    <div className="min-h-screen bg-[#F8EBDD] text-[#292D28] relative">
-      
-      {/* Top Navigation */}
-      <Navbar
-        onOpenVoice={() => setIsVoiceOpen(true)}
-        onOpenBooking={() => {
-          setPreselectedService(null);
-          setPreselectedStylist(null);
-          setIsBookingOpen(true);
-        }}
-      />
+    <BrowserRouter>
+      <ScrollToTop />
+      <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-[#FAF5EE] text-[#292D28] font-sans antialiased selection:bg-[#D98B73] selection:text-white">
+        {/* Universal Luxury Navigation */}
+        <Navbar />
 
-      {/* Main Page Content */}
-      <main>
-        <Hero
-          onOpenVoice={() => setIsVoiceOpen(true)}
-          onOpenBooking={() => {
-            setPreselectedService(null);
-            setPreselectedStylist(null);
-            setIsBookingOpen(true);
-          }}
-        />
+        {/* Dynamic Route Content */}
+        <main className="flex-grow w-full max-w-full overflow-x-hidden">
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/voice-receptionist" element={<VoiceReceptionistPage />} />
+            <Route path="/services" element={<ServicesPage />} />
+            <Route path="/book" element={<BookingPage />} />
+            <Route path="/team" element={<TeamPage />} />
+            <Route path="/my-appointments" element={<MyAppointmentsPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/admin" element={<AdminDashboardPage />} />
+          </Routes>
+        </main>
 
-        <Services onSelectService={handleSelectService} />
+        {/* Global Floating Quick-Access Tara Widget */}
+        <TaraVoiceWidget />
 
-        <Stylists onBookStylist={handleBookStylist} />
-
-        <HowItWorks onOpenVoice={() => setIsVoiceOpen(true)} />
-
-        <FAQ />
-      </main>
-
-      {/* Footer */}
-      <Footer onOpenVoice={() => setIsVoiceOpen(true)} />
-
-      {/* Sticky Floating Voice Call Button (Always accessible) */}
-      <div className="fixed bottom-6 right-6 z-30">
-        <button
-          onClick={() => setIsVoiceOpen(true)}
-          className="group relative flex items-center space-x-3 px-5 py-3.5 rounded-full bg-gradient-to-r from-[#D98B73] via-[#BD6F57] to-[#D98B73] text-white font-bold text-sm shadow-2xl hover:scale-105 active:scale-95 transition-all"
-        >
-          <span className="relative flex h-3 w-3">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
-          </span>
-          <PhoneCall className="w-5 h-5" />
-          <span className="hidden sm:inline">Call AI Receptionist</span>
-        </button>
+        {/* Universal Footer */}
+        <Footer />
       </div>
-
-      {/* Modals */}
-      <VoiceModal
-        isOpen={isVoiceOpen}
-        onClose={() => setIsVoiceOpen(false)}
-      />
-
-      <BookingModal
-        isOpen={isBookingOpen}
-        onClose={() => setIsBookingOpen(false)}
-        preselectedService={preselectedService}
-        preselectedStylist={preselectedStylist}
-      />
-
-    </div>
+    </BrowserRouter>
   );
 }

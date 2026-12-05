@@ -1,1 +1,2 @@
-# Sunrise Salon Backend Application
+"""PorsAI Sunrise Salon Backend Application Package."""
+__version__ = "1.0.0"

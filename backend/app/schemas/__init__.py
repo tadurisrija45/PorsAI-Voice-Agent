@@ -1,21 +1,21 @@
-from app.schemas.stylist import StylistBase, StylistResponse
-from app.schemas.service import ServiceBase, ServiceResponse
-from app.schemas.appointment import (
-    AppointmentCreate, 
-    AppointmentResponse, 
-    RescheduleRequest, 
-    CancelRequest, 
-    SlotAvailabilityResponse
+from backend.app.schemas.schemas import (
+    StylistOut,
+    ServiceOut,
+    SlotLookupRequest,
+    AvailableSlotsResponse,
+    AppointmentCreate,
+    AppointmentReschedule,
+    AppointmentCancel,
+    AppointmentOut,
 )
 
 __all__ = [
-    "StylistBase", 
-    "StylistResponse",
-    "ServiceBase", 
-    "ServiceResponse",
+    "StylistOut",
+    "ServiceOut",
+    "SlotLookupRequest",
+    "AvailableSlotsResponse",
     "AppointmentCreate",
-    "AppointmentResponse",
-    "RescheduleRequest",
-    "CancelRequest",
-    "SlotAvailabilityResponse"
+    "AppointmentReschedule",
+    "AppointmentCancel",
+    "AppointmentOut",
 ]

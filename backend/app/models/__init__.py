@@ -1,5 +1,3 @@
-from app.models.stylist import Stylist
-from app.models.service import Service
-from app.models.appointment import Appointment
+from backend.app.models.models import Stylist, Service, Appointment
 
 __all__ = ["Stylist", "Service", "Appointment"]

@@ -1,61 +1,64 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-
-from app.core.config import settings
-from app.core.database import engine, Base, SessionLocal
-from app.services.seed_data import seed_database
-from app.api.services import router as services_router
-from app.api.stylists import router as stylists_router
-from app.api.appointments import router as appointments_router
-from app.api.voice import router as voice_router
+from backend.app.config import settings
+from backend.app.database import engine, Base
+from backend.app.seed import seed_database
+from backend.app.routers import (
+    services_router,
+    stylists_router,
+    appointments_router,
+    voice_router,
+    admin_router,
+)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # 1. Startup: Create tables if not present
+    # Initialize DB tables and seed data
     Base.metadata.create_all(bind=engine)
-    
-    # 2. Seed initial data (Anita, Rahul, Kavya + Services)
-    db = SessionLocal()
-    try:
-        seed_database(db)
-    finally:
-        db.close()
-    
+    seed_database()
     yield
-    # Cleanup on shutdown (if any)
 
 app = FastAPI(
-    title=settings.PROJECT_NAME,
-    description="Backend API for Sunrise Salon AI Voice Receptionist – Indiranagar, Bengaluru",
+    title=settings.APP_NAME,
+    description="Backend API for Sunrise Salon AI Voice Receptionist system (PorsAI)",
     version="1.0.0",
+    debug=settings.DEBUG,
     lifespan=lifespan
 )
 
-# CORS setup
+# Enable CORS for frontend development
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], # allow all for local dev & testing
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# API Routers
-app.include_router(services_router, prefix=settings.API_V1_STR)
-app.include_router(stylists_router, prefix=settings.API_V1_STR)
-app.include_router(appointments_router, prefix=settings.API_V1_STR)
-app.include_router(voice_router, prefix=settings.API_V1_STR)
+# Register REST Routers
+app.include_router(services_router)
+app.include_router(stylists_router)
+app.include_router(appointments_router)
+app.include_router(voice_router)
+app.include_router(admin_router)
 
-@app.get("/")
-def root():
+@app.get("/health", tags=["System"])
+def health_check():
     return {
-        "salon": settings.SALON_NAME,
-        "status": "online",
-        "timezone": settings.SALON_TIMEZONE,
-        "docs_url": "/docs"
+        "status": "healthy",
+        "service": settings.APP_NAME,
+        "environment": settings.ENVIRONMENT,
+        "timezone": settings.TIMEZONE,
+        "salon": {
+            "name": settings.SALON_NAME,
+            "location": settings.SALON_LOCATION,
+            "hours": f"{settings.SALON_OPENING_HOUR}:00 to {settings.SALON_CLOSING_HOUR}:00",
+            "sunday": "Closed",
+            "appointment_duration_mins": settings.APPOINTMENT_DURATION_MINUTES
+        }
     }
 
-@app.get("/health")
-def healthcheck():
-    return {"status": "healthy"}
+@app.get("/api/v1/ping", tags=["System"])
+def ping():
+    return {"message": "pong"}
